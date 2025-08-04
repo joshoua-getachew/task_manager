@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+ <html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <style>
+  body {
+  font-family: sans-serif;
+  background-color: #f8f9fa;
+  }
+  .container {
+  margin-top: 20px;
+  }
+  #task-adder {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+  #task-list {
+  background-color: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  height: 400px; /* Example fixed height */
+  overflow-y: auto;
+  }
+  .task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  }
+  .task-item:last-child {
+  border-bottom: none;
+  }
+  .task-item.completed {
+  text-decoration: line-through;
+  color: #777;
+  }
+  .task-actions button {
+  margin-left: 5px;
+  }
+  </style>
+ </head>
+ <body>
+  <div class="container">
+  <h1>Task Management</h1>
+  <div class="row">
+  <div class="col-md-4" id="task-adder">
+  <h3>Add New Task</h3>
+  <div class="form-group">
+  <label for="task-input">Task Description</label>
+  <input type="text" class="form-control" id="task-input" placeholder="Enter task">
+  </div>
+  <div class="form-group">
+  <label for="deadline-select">Deadline (Optional)</label>
+  <select class="form-control" id="deadline-select">
+  <option value="">No Deadline</option>
+  <option value="today">Today</option>
+  <option value="tomorrow">Tomorrow</option>
+  <option value="next-week">Next Week</option>
+  </select>
+  </div>
+  <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+  </div>
+  <div class="col-md-8" id="task-list">
+  <h3>Tasks</h3>
+  <ul class="list-unstyled" id="tasks">
+  </ul>
+  </div>
+  </div>
+  </div>
+  <script>
+  const taskInput = document.getElementById('task-input');
+  const deadlineSelect = document.getElementById('deadline-select');
+  const tasksList = document.getElementById('tasks');
+  function addTask() {
+  const taskDescription = taskInput.value.trim();
+  const deadlineValue = deadlineSelect.value;
+  let deadlineText = '';
+  if (taskDescription !== '') {
+  const listItem = document.createElement('li');
+  listItem.classList.add('task-item');
+  let taskText = `<span>${taskDescription}</span>`;
+  if (deadlineValue === 'today') {
+  const today = new Date();
+  deadlineText = formatDate(today);
+  } else if (deadlineValue === 'tomorrow') {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  deadlineText = formatDate(tomorrow);
+  } else if (deadlineValue === 'next-week') {
+  const nextWeek = new Date();
+  nextWeek.setDate(nextWeek.getDate() + 7);
+  deadlineText = formatDate(nextWeek);
+  }
+  if (deadlineText) {
+  taskText += ` <small class="text-muted">(${deadlineText})</small>`;
+  }
+  taskText += `
+  <div class="task-actions">
+  <button class="btn btn-sm btn-success" onclick="toggleComplete(this.parentNode.parentNode)">Complete</button>
+  <button class="btn btn-sm btn-danger" onclick="deleteTask(this.parentNode.parentNode)">Delete</button>
+  </div>
+  `;
+  listItem.innerHTML = taskText;
+  tasksList.appendChild(listItem);
+  taskInput.value = '';
+  deadlineSelect.value = '';
+  }
+  }
+  function toggleComplete(taskItem) {
+  taskItem.classList.toggle('completed');
+  const completeButton = taskItem.querySelector('.btn-success');
+  completeButton.textContent = completeButton.textContent === 'Complete' ? 'Incomplete' : 'Complete';
+  completeButton.classList.toggle('btn-success');
+  completeButton.classList.toggle('btn-secondary');
+  }
+  function deleteTask(taskItem) {
+  taskItem.remove();
+  }
+  function formatDate(date) {
+  const options = { year: 'numeric', month: 'long', day: 'numeric' };
+  return date.toLocaleDateString(undefined, options);
+  }
+  </script>
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+ </body>
+ </html>
